@@ -1,646 +1,744 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Website Downloader · Full asset grab</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    body {
-      background: #f0f4f8;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-      padding: 1.5rem;
-    }
-    .card {
-      background: #ffffff;
-      max-width: 900px;
-      width: 100%;
-      border-radius: 2.5rem;
-      padding: 2.5rem 2.8rem;
-      box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25), 0 8px 24px -6px rgba(0,0,0,0.05);
-      transition: box-shadow 0.2s;
-    }
-    h1 {
-      font-size: 2.2rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #0b2b3b;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    h1 small {
-      font-size: 1rem;
-      font-weight: 400;
-      color: #2c5f7a;
-      background: #e6eef5;
-      padding: 0.2rem 1rem;
-      border-radius: 40px;
-      margin-left: 0.25rem;
-      letter-spacing: 0.01em;
-    }
-    .sub {
-      color: #2b5c77;
-      margin-top: 0.2rem;
-      margin-bottom: 1.8rem;
-      font-size: 1rem;
-      border-left: 4px solid #7aa9c7;
-      padding-left: 1rem;
-      background: #f5faff;
-      border-radius: 0 12px 12px 0;
-      line-height: 1.5;
-    }
-    .input-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      margin-top: 0.5rem;
-      margin-bottom: 2rem;
-    }
-    .input-group input {
-      flex: 2 1 280px;
-      padding: 0.9rem 1.2rem;
-      border: 1px solid #d4e0e9;
-      border-radius: 60px;
-      font-size: 1rem;
-      background: #fafcff;
-      transition: 0.2s;
-      outline: none;
-      color: #123142;
-      font-weight: 450;
-    }
-    .input-group input:focus {
-      border-color: #3a8bb0;
-      box-shadow: 0 0 0 4px rgba(58, 139, 176, 0.15);
-      background: #ffffff;
-    }
-    .input-group input::placeholder {
-      color: #8aaec4;
-      font-weight: 350;
-    }
-    .btn {
-      background: #1d5f7a;
-      border: none;
-      padding: 0.9rem 2.2rem;
-      border-radius: 60px;
-      font-weight: 600;
-      font-size: 1rem;
-      color: white;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      box-shadow: 0 4px 8px rgba(26, 80, 102, 0.2);
-      flex: 1 0 auto;
-      letter-spacing: 0.3px;
-    }
-    .btn:hover {
-      background: #134b63;
-      transform: scale(0.98);
-      box-shadow: 0 2px 6px rgba(16, 58, 76, 0.3);
-    }
-    .btn:active {
-      background: #0d3a4d;
-      transform: scale(0.96);
-    }
-    .btn:disabled {
-      opacity: 0.6;
-      pointer-events: none;
-      filter: grayscale(0.4);
-    }
-    .status-area {
-      background: #f1f7fb;
-      border-radius: 40px;
-      padding: 0.4rem 1.2rem;
-      min-height: 3.4rem;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.8rem 1.5rem;
-      margin: 1.5rem 0 2rem 0;
-      border: 1px solid #d9e6f0;
-    }
-    .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.95rem;
-      color: #12475f;
-      background: white;
-      padding: 0.3rem 1.2rem 0.3rem 1rem;
-      border-radius: 30px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-    }
-    .status-badge .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 20px;
-      background: #6b9bb8;
-      display: inline-block;
-    }
-    .status-badge .dot.green {
-      background: #2b9c6b;
-    }
-    .status-badge .dot.orange {
-      background: #d68b3c;
-    }
-    .status-badge .dot.red {
-      background: #bc4e4e;
-    }
-    .stats {
-      margin-left: auto;
-      display: flex;
-      gap: 1.2rem;
-      color: #1d5772;
-      font-weight: 450;
-      flex-wrap: wrap;
-    }
-    .stats span {
-      background: white;
-      padding: 0.2rem 1rem;
-      border-radius: 40px;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-    }
-    .preview-wrap {
-      background: #f9fbfd;
-      border-radius: 24px;
-      border: 1px solid #dde9f2;
-      overflow: hidden;
-      margin-top: 0.75rem;
-    }
-    .preview-header {
-      background: #eaf2f8;
-      padding: 0.5rem 1.4rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #1f4e66;
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid #cddde9;
-      letter-spacing: 0.3px;
-      align-items: center;
-    }
-    .preview-header button {
-      background: transparent;
-      border: none;
-      color: #1d5f7a;
-      font-weight: 500;
-      font-size: 0.8rem;
-      cursor: pointer;
-      padding: 0.2rem 1rem;
-      border-radius: 20px;
-      transition: 0.1s;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .preview-header button:hover {
-      background: #d2e3ef;
-      color: #0c4055;
-    }
-    #sourcePreview {
-      padding: 1.4rem 1.6rem;
-      max-height: 320px;
-      overflow: auto;
-      background: #ffffff;
-      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-      font-size: 0.8rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: #172e3b;
-    }
-    #sourcePreview:empty::before {
-      content: "📄  Source code will appear here after download…";
-      color: #8eb1c5;
-      font-style: italic;
-      font-family: system-ui, sans-serif;
-    }
-    #sourcePreview .asset-tag {
-      color: #9b4d96;
-      font-weight: 500;
-    }
-    #sourcePreview .html-tag {
-      color: #1e6b8a;
-    }
-    #sourcePreview .attr {
-      color: #b85e2b;
-    }
-    .footer-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
-      margin-top: 1rem;
-      flex-wrap: wrap;
-    }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid #bbd2e1;
-      padding: 0.5rem 1.6rem;
-      border-radius: 60px;
-      font-weight: 500;
-      color: #1c5370;
-      cursor: pointer;
-      transition: 0.15s;
-      font-size: 0.9rem;
-    }
-    .btn-outline:hover {
-      background: #eaf2f9;
-      border-color: #6e9bb8;
-    }
-    .badge-icon {
-      font-size: 1.2rem;
-      line-height: 1;
-    }
-    @media (max-width: 600px) {
-      .card { padding: 1.8rem 1.2rem; }
-      h1 { font-size: 1.8rem; }
-      .stats { margin-left: 0; width: 100%; justify-content: flex-start; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Downloader Pro · Full Asset Grab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+        }
+        .card {
+            background: #ffffff;
+            max-width: 1000px;
+            width: 100%;
+            border-radius: 2.5rem;
+            padding: 2.5rem 2.8rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25), 0 8px 24px -6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0b2b3b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #2c5f7a;
+            background: #e6eef5;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+        }
+        .sub {
+            color: #2b5c77;
+            margin-top: 0.2rem;
+            margin-bottom: 1.8rem;
+            font-size: 1rem;
+            border-left: 4px solid #7aa9c7;
+            padding-left: 1rem;
+            background: #f5faff;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.5;
+        }
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            color: #856404;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+        .alert strong {
+            color: #533f03;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .input-group input {
+            flex: 2 1 280px;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid #d4e0e9;
+            border-radius: 60px;
+            font-size: 1rem;
+            background: #fafcff;
+            transition: 0.2s;
+            outline: none;
+            color: #123142;
+        }
+        .input-group input:focus {
+            border-color: #3a8bb0;
+            box-shadow: 0 0 0 4px rgba(58, 139, 176, 0.15);
+            background: #ffffff;
+        }
+        .input-group input::placeholder {
+            color: #8aaec4;
+        }
+        .btn {
+            background: #1d5f7a;
+            border: none;
+            padding: 0.9rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 4px 8px rgba(26, 80, 102, 0.2);
+            flex: 1 0 auto;
+        }
+        .btn:hover {
+            background: #134b63;
+            transform: scale(0.98);
+        }
+        .btn:active {
+            background: #0d3a4d;
+            transform: scale(0.96);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            pointer-events: none;
+            filter: grayscale(0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .status-area {
+            background: #f1f7fb;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            min-height: 3.4rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.5rem;
+            margin: 1.5rem 0 2rem 0;
+            border: 1px solid #d9e6f0;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            color: #12475f;
+            background: white;
+            padding: 0.3rem 1.2rem 0.3rem 1rem;
+            border-radius: 30px;
+        }
+        .status-badge .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 20px;
+            background: #6b9bb8;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .status-badge .dot.green {
+            background: #2b9c6b;
+        }
+        .status-badge .dot.orange {
+            background: #d68b3c;
+        }
+        .status-badge .dot.red {
+            background: #bc4e4e;
+        }
+        .stats {
+            margin-left: auto;
+            display: flex;
+            gap: 1.2rem;
+            color: #1d5772;
+            font-weight: 450;
+            flex-wrap: wrap;
+        }
+        .stats span {
+            background: white;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .preview-wrap {
+            background: #f9fbfd;
+            border-radius: 24px;
+            border: 1px solid #dde9f2;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+        .preview-header {
+            background: #eaf2f8;
+            padding: 0.5rem 1.4rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1f4e66;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #cddde9;
+            align-items: center;
+        }
+        .preview-header button {
+            background: transparent;
+            border: none;
+            color: #1d5f7a;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            transition: 0.1s;
+        }
+        .preview-header button:hover {
+            background: #d2e3ef;
+            color: #0c4055;
+        }
+        #sourcePreview {
+            padding: 1.4rem 1.6rem;
+            max-height: 350px;
+            overflow: auto;
+            background: #ffffff;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #172e3b;
+        }
+        #sourcePreview:empty::before {
+            content: "📄  Source code will appear here after download…";
+            color: #8eb1c5;
+            font-style: italic;
+            font-family: system-ui, sans-serif;
+        }
+        .footer-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bbd2e1;
+            padding: 0.5rem 1.6rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: #1c5370;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.9rem;
+        }
+        .btn-outline:hover {
+            background: #eaf2f9;
+            border-color: #6e9bb8;
+        }
+        .method-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .method-tab {
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            border: 2px solid #d4e0e9;
+            background: white;
+            cursor: pointer;
+            font-weight: 500;
+            color: #2c5f7a;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .method-tab.active {
+            border-color: #1d5f7a;
+            background: #e6f0f7;
+            color: #0b2b3b;
+        }
+        .method-tab:hover {
+            border-color: #7aa9c7;
+        }
+        .proxy-input {
+            margin-top: 0.5rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid #d4e0e9;
+            border-radius: 30px;
+            width: 100%;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .proxy-input.visible {
+            display: block;
+        }
+        @media (max-width: 600px) {
+            .card {
+                padding: 1.8rem 1.2rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .stats {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<div class="card" role="main">
-  <h1>
-    🌐 Website Downloader
-    <small>full asset grab</small>
-  </h1>
-  <div class="sub">
-    ⚡ Downloads HTML + all linked CSS, JS, images, fonts &amp; more
-  </div>
-
-  <div class="input-group">
-    <input type="url" id="urlInput" placeholder="https://example.com/page" value="https://example.com">
-    <button class="btn" id="fetchBtn">⬇️  Fetch &amp; download</button>
-  </div>
-
-  <div class="status-area" id="statusArea">
-    <div class="status-badge" id="statusBadge">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">Ready</span>
+<div class="card">
+    <h1>
+        🌐 Website Downloader
+        <small>full asset grab</small>
+    </h1>
+    <div class="sub">
+        ⚡ Downloads HTML + all linked CSS, JS, images, fonts &amp; more
     </div>
-    <div class="stats" id="statsDisplay">
-      <span id="assetCount">📦 0 assets</span>
-      <span id="sizeDisplay">💾 0 KB</span>
-    </div>
-  </div>
 
-  <div class="preview-wrap">
-    <div class="preview-header">
-      <span>📄 Source preview</span>
-      <button id="copyBtn" title="Copy source to clipboard">📋 Copy</button>
+    <div class="alert" id="corsAlert">
+        <span>⚠️</span>
+        <div>
+            <strong>Browser CORS limitation:</strong> Most websites block cross-origin requests.
+            Use the <strong>Proxy</strong> method below, or use a <strong>Browser Extension</strong>
+            that allows CORS (like "CORS Unblock").
+        </div>
     </div>
-    <div id="sourcePreview"></div>
-  </div>
 
-  <div class="footer-actions">
-    <button class="btn-outline" id="clearBtn">🗑️ Clear</button>
-    <button class="btn-outline" id="downloadHtmlBtn">⬇️ Download .html</button>
-  </div>
+    <div class="method-tabs">
+        <button class="method-tab active" data-method="direct">🌐 Direct Fetch</button>
+        <button class="method-tab" data-method="proxy">🔄 Proxy</button>
+        <button class="method-tab" data-method="manual">📋 Manual Paste</button>
+    </div>
+
+    <div class="proxy-input" id="proxyInput">
+        <label style="font-weight: 500; color: #1d5772; font-size: 0.9rem;">Proxy URL (must accept GET requests and return HTML):</label>
+        <input type="text" id="proxyUrlInput" placeholder="https://api.allorigins.win/raw?url=" value="https://api.allorigins.win/raw?url=" style="margin-top: 0.3rem; width: 100%; padding: 0.6rem 1rem; border-radius: 30px; border: 1px solid #d4e0e9;">
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="urlInput" placeholder="https://example.com/page" value="https://example.com">
+        <button class="btn" id="fetchBtn">⬇️ Fetch &amp; Download</button>
+    </div>
+
+    <div class="status-area">
+        <div class="status-badge" id="statusBadge">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Ready</span>
+        </div>
+        <div class="stats" id="statsDisplay">
+            <span id="assetCount">📦 0 assets</span>
+            <span id="sizeDisplay">💾 0 KB</span>
+        </div>
+    </div>
+
+    <div class="preview-wrap">
+        <div class="preview-header">
+            <span>📄 Source preview</span>
+            <button id="copyBtn">📋 Copy</button>
+        </div>
+        <div id="sourcePreview"></div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="btn-outline" id="clearBtn">🗑️ Clear</button>
+        <button class="btn-outline" id="downloadHtmlBtn">⬇️ Download .html</button>
+    </div>
 </div>
 
 <script>
-  (function() {
-    "use strict";
+    (function() {
+        "use strict";
 
-    // ----- DOM refs -----
-    const urlInput = document.getElementById('urlInput');
-    const fetchBtn = document.getElementById('fetchBtn');
-    const statusText = document.getElementById('statusText');
-    const statusDot = document.getElementById('statusDot');
-    const assetCount = document.getElementById('assetCount');
-    const sizeDisplay = document.getElementById('sizeDisplay');
-    const sourcePreview = document.getElementById('sourcePreview');
-    const copyBtn = document.getElementById('copyBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+        const urlInput = document.getElementById('urlInput');
+        const fetchBtn = document.getElementById('fetchBtn');
+        const statusText = document.getElementById('statusText');
+        const statusDot = document.getElementById('statusDot');
+        const assetCount = document.getElementById('assetCount');
+        const sizeDisplay = document.getElementById('sizeDisplay');
+        const sourcePreview = document.getElementById('sourcePreview');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+        const proxyInput = document.getElementById('proxyInput');
+        const proxyUrlInput = document.getElementById('proxyUrlInput');
+        const methodTabs = document.querySelectorAll('.method-tab');
 
-    // ----- internal state -----
-    let lastFetchedHtml = '';          // raw HTML string
-    let lastAssetList = [];            // array of { url, type }
-    let totalSizeBytes = 0;
+        let lastFetchedHtml = '';
+        let lastAssetList = [];
+        let totalSizeBytes = 0;
+        let currentMethod = 'direct';
 
-    // ----- helper: update status UI -----
-    function setStatus(text, dotColor = '#6b9bb8') {
-      statusText.textContent = text;
-      statusDot.style.background = dotColor;
-    }
-
-    function updateStats(assetCountNum, sizeBytes) {
-      assetCount.textContent = `📦 ${assetCountNum} assets`;
-      const sizeKB = sizeBytes / 1024;
-      if (sizeKB < 1) {
-        sizeDisplay.textContent = `💾 ${Math.round(sizeBytes)} B`;
-      } else if (sizeKB < 1024) {
-        sizeDisplay.textContent = `💾 ${sizeKB.toFixed(1)} KB`;
-      } else {
-        sizeDisplay.textContent = `💾 ${(sizeKB / 1024).toFixed(1)} MB`;
-      }
-    }
-
-    // ----- clear everything -----
-    function clearAll() {
-      lastFetchedHtml = '';
-      lastAssetList = [];
-      totalSizeBytes = 0;
-      sourcePreview.textContent = '';
-      updateStats(0, 0);
-      setStatus('Ready', '#6b9bb8');
-      // also clear any highlight
-    }
-
-    // ----- extract assets from HTML (js, css, images, fonts, etc) -----
-    function extractAssets(html, baseUrl) {
-      const assets = [];
-      const urlSet = new Set();
-
-      // Helper to add asset if not duplicate
-      function addAsset(url, type) {
-        if (!url) return;
-        // resolve relative URL
-        let resolved;
-        try {
-          resolved = new URL(url, baseUrl).href;
-        } catch (_) {
-          return; // malformed
-        }
-        if (urlSet.has(resolved)) return;
-        urlSet.add(resolved);
-        assets.push({ url: resolved, type });
-      }
-
-      // 1. <link> stylesheets + preload/icon etc
-      const linkRegex = /<link\s+[^>]*>/gi;
-      let match;
-      while ((match = linkRegex.exec(html)) !== null) {
-        const tag = match[0];
-        const relMatch = /rel\s*=\s*["']([^"']*)["']/i.exec(tag);
-        const hrefMatch = /href\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (!hrefMatch) continue;
-        const href = hrefMatch[1];
-        const rel = relMatch ? relMatch[1].toLowerCase() : '';
-        // stylesheet, preload stylesheet, icon, apple-touch-icon, etc
-        if (rel.includes('stylesheet') || rel.includes('icon') || rel.includes('preload') || rel.includes('prefetch')) {
-          addAsset(href, 'stylesheet/icon');
-        } else if (rel === 'manifest') {
-          addAsset(href, 'manifest');
-        } else {
-          // also add if it's a font preload or other
-          const asMatch = /as\s*=\s*["']([^"']*)["']/i.exec(tag);
-          if (asMatch && ['font', 'image', 'script', 'style'].includes(asMatch[1])) {
-            addAsset(href, asMatch[1]);
-          } else {
-            // fallback: treat as stylesheet if rel is link and href ends with .css
-            if (href.match(/\.css($|\?)/i)) addAsset(href, 'stylesheet');
-          }
-        }
-      }
-
-      // 2. <script> src
-      const scriptRegex = /<script\s+[^>]*src\s*=\s*["']([^"']*)["'][^>]*>/gi;
-      while ((match = scriptRegex.exec(html)) !== null) {
-        addAsset(match[1], 'script');
-      }
-
-      // 3. <img> src / srcset
-      const imgRegex = /<img\s+[^>]*>/gi;
-      while ((match = imgRegex.exec(html)) !== null) {
-        const tag = match[0];
-        // src
-        const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcMatch) addAsset(srcMatch[1], 'image');
-        // srcset: extract all urls
-        const srcsetMatch = /srcset\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcsetMatch) {
-          const parts = srcsetMatch[1].split(',').map(s => s.trim());
-          for (let p of parts) {
-            const urlPart = p.split(/\s+/)[0];
-            if (urlPart) addAsset(urlPart, 'image');
-          }
-        }
-      }
-
-      // 4. <source> src / srcset (picture, video, audio)
-      const sourceRegex = /<source\s+[^>]*>/gi;
-      while ((match = sourceRegex.exec(html)) !== null) {
-        const tag = match[0];
-        const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcMatch) addAsset(srcMatch[1], 'media');
-        const srcsetMatch = /srcset\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcsetMatch) {
-          const parts = srcsetMatch[1].split(',').map(s => s.trim());
-          for (let p of parts) {
-            const urlPart = p.split(/\s+/)[0];
-            if (urlPart) addAsset(urlPart, 'media');
-          }
-        }
-      }
-
-      // 5. <video> / <audio> poster + src
-      const videoRegex = /<(video|audio)\s+[^>]*>/gi;
-      while ((match = videoRegex.exec(html)) !== null) {
-        const tag = match[0];
-        const posterMatch = /poster\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (posterMatch) addAsset(posterMatch[1], 'image');
-        const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcMatch) addAsset(srcMatch[1], 'media');
-      }
-
-      // 6. @import in inline styles (basic)
-      const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-      while ((match = styleRegex.exec(html)) !== null) {
-        const styleContent = match[1];
-        const importRegex = /@import\s+['"]([^'"]+)['"]/gi;
-        let impMatch;
-        while ((impMatch = importRegex.exec(styleContent)) !== null) {
-          addAsset(impMatch[1], 'stylesheet');
-        }
-        // url() in style content
-        const urlFuncRegex = /url\s*\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
-        let urlMatch;
-        while ((urlMatch = urlFuncRegex.exec(styleContent)) !== null) {
-          const u = urlMatch[1];
-          if (u && !u.startsWith('data:')) {
-            addAsset(u, 'image/font');
-          }
-        }
-      }
-
-      // 7. inline style="background: url(...)"  (simple)
-      const inlineStyleRegex = /style\s*=\s*["']([^"']*)["']/gi;
-      while ((match = inlineStyleRegex.exec(html)) !== null) {
-        const styleAttr = match[1];
-        const urlFuncRegex = /url\s*\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
-        let urlMatch;
-        while ((urlMatch = urlFuncRegex.exec(styleAttr)) !== null) {
-          const u = urlMatch[1];
-          if (u && !u.startsWith('data:')) {
-            addAsset(u, 'image/font');
-          }
-        }
-      }
-
-      // 8. <link> with as="font" etc already captured, but also check font-face in style tags (already above)
-      // also <link rel="preconnect" etc – ignore
-
-      // 9. <object> / <embed> data/src
-      const objectRegex = /<(object|embed)\s+[^>]*>/gi;
-      while ((match = objectRegex.exec(html)) !== null) {
-        const tag = match[0];
-        const dataMatch = /data\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (dataMatch) addAsset(dataMatch[1], 'object');
-        const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
-        if (srcMatch) addAsset(srcMatch[1], 'object');
-      }
-
-      // 10. <a> download? not needed
-
-      return assets;
-    }
-
-    // ----- fetch and process -----
-    async function fetchWebsite() {
-      let url = urlInput.value.trim();
-      if (!url) {
-        setStatus('Please enter a URL', '#bc4e4e');
-        return;
-      }
-      // prepend protocol if missing
-      if (!/^https?:\/\//i.test(url)) {
-        url = 'https://' + url;
-        urlInput.value = url;
-      }
-
-      // reset UI
-      clearAll();
-      setStatus('Fetching…', '#d68b3c');
-      fetchBtn.disabled = true;
-
-      try {
-        // 1. fetch HTML
-        const response = await fetch(url, {
-          headers: { 'Accept': 'text/html,application/xhtml+xml' },
+        // Method switching
+        methodTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                methodTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentMethod = this.dataset.method;
+                proxyInput.classList.toggle('visible', currentMethod === 'proxy');
+                if (currentMethod === 'manual') {
+                    sourcePreview.contentEditable = true;
+                    sourcePreview.style.background = '#fafff0';
+                    sourcePreview.textContent = 'Paste your HTML source code here, then click "Fetch & Download" to analyze assets.';
+                } else {
+                    sourcePreview.contentEditable = false;
+                    sourcePreview.style.background = '#ffffff';
+                    if (!lastFetchedHtml && sourcePreview.textContent.includes('Paste your HTML')) {
+                        sourcePreview.textContent = '';
+                    }
+                }
+                setStatus(`Mode: ${this.textContent.trim()}`, '#6b9bb8');
+            });
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
-        const html = await response.text();
-        lastFetchedHtml = html;
 
-        // 2. extract assets
-        const assets = extractAssets(html, url);
-        lastAssetList = assets;
-
-        // 3. simulate total size (for demo we just count, but we can estimate)
-        //    we also calculate size from HTML length + assets length (just placeholder)
-        //    in real scenario you'd fetch each asset, but we just show the count.
-        //    we set total size based on HTML length + (assets count * 2KB) as rough estimate
-        const htmlSize = new Blob([html]).size;
-        // For demo we approximate asset size by using a small factor, but we want realistic:
-        // we can also fetch each asset HEAD to get Content-Length, but that's heavy.
-        // We'll do a lightweight approach: for each asset, we'll try HEAD request.
-        // For performance we limit to 15 assets.
-        let totalAssetBytes = 0;
-        const maxHead = Math.min(assets.length, 30);
-        const headPromises = [];
-        for (let i = 0; i < maxHead; i++) {
-          const assetUrl = assets[i].url;
-          headPromises.push(
-            fetch(assetUrl, { method: 'HEAD', mode: 'no-cors' })
-              .then(resp => {
-                const len = resp.headers.get('content-length');
-                if (len) totalAssetBytes += parseInt(len, 10);
-              })
-              .catch(() => {}) // ignore
-          );
+        function setStatus(text, dotColor = '#6b9bb8') {
+            statusText.textContent = text;
+            statusDot.style.background = dotColor;
         }
-        await Promise.allSettled(headPromises);
-        // if no asset size fetched, fallback to estimate
-        if (totalAssetBytes === 0 && assets.length > 0) {
-          totalAssetBytes = assets.length * 1800; // rough
+
+        function updateStats(assetCountNum, sizeBytes) {
+            assetCount.textContent = `📦 ${assetCountNum} assets`;
+            const sizeKB = sizeBytes / 1024;
+            if (sizeKB < 1) {
+                sizeDisplay.textContent = `💾 ${Math.round(sizeBytes)} B`;
+            } else if (sizeKB < 1024) {
+                sizeDisplay.textContent = `💾 ${sizeKB.toFixed(1)} KB`;
+            } else {
+                sizeDisplay.textContent = `💾 ${(sizeKB / 1024).toFixed(1)} MB`;
+            }
         }
-        totalSizeBytes = htmlSize + totalAssetBytes;
 
-        // 4. update UI
-        sourcePreview.textContent = html;
-        updateStats(assets.length, totalSizeBytes);
-        setStatus(`✅ ${assets.length} assets found`, '#2b9c6b');
+        function clearAll() {
+            lastFetchedHtml = '';
+            lastAssetList = [];
+            totalSizeBytes = 0;
+            if (currentMethod !== 'manual') {
+                sourcePreview.textContent = '';
+            }
+            updateStats(0, 0);
+            setStatus('Ready', '#6b9bb8');
+        }
 
-        // 5. Store last for download
-        lastFetchedHtml = html;
+        function extractAssets(html, baseUrl) {
+            const assets = [];
+            const urlSet = new Set();
 
-      } catch (err) {
-        setStatus(`❌ Error: ${err.message}`, '#bc4e4e');
-        sourcePreview.textContent = `⚠️ Could not fetch: ${err.message}`;
-        lastFetchedHtml = '';
-        lastAssetList = [];
-        totalSizeBytes = 0;
-        updateStats(0, 0);
-      } finally {
-        fetchBtn.disabled = false;
-      }
-    }
+            function addAsset(url, type) {
+                if (!url) return;
+                let resolved;
+                try {
+                    resolved = new URL(url, baseUrl).href;
+                } catch (_) {
+                    return;
+                }
+                if (urlSet.has(resolved)) return;
+                urlSet.add(resolved);
+                assets.push({ url: resolved, type });
+            }
 
-    // ----- download html file -----
-    function downloadHtml() {
-      if (!lastFetchedHtml) {
-        setStatus('Nothing to download — fetch a site first', '#d68b3c');
-        return;
-      }
-      const blob = new Blob([lastFetchedHtml], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'downloaded_page.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
-      setStatus('HTML downloaded', '#2b9c6b');
-    }
+            // Extract all assets from HTML (comprehensive)
+            // Links
+            const linkRegex = /<link\s+[^>]*>/gi;
+            let match;
+            while ((match = linkRegex.exec(html)) !== null) {
+                const tag = match[0];
+                const hrefMatch = /href\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (!hrefMatch) continue;
+                const href = hrefMatch[1];
+                const relMatch = /rel\s*=\s*["']([^"']*)["']/i.exec(tag);
+                const rel = relMatch ? relMatch[1].toLowerCase() : '';
+                if (rel.includes('stylesheet') || rel.includes('icon') || rel.includes('preload') || rel.includes('prefetch') || rel === 'manifest') {
+                    addAsset(href, 'stylesheet/icon');
+                } else {
+                    const asMatch = /as\s*=\s*["']([^"']*)["']/i.exec(tag);
+                    if (asMatch && ['font', 'image', 'script', 'style'].includes(asMatch[1])) {
+                        addAsset(href, asMatch[1]);
+                    } else if (href.match(/\.(css|js|png|jpg|jpeg|gif|svg|webp|woff2?|ttf|eot|otf)($|\?)/i)) {
+                        const ext = href.split('.').pop().split('?')[0].toLowerCase();
+                        const typeMap = {
+                            'css': 'stylesheet',
+                            'js': 'script',
+                            'png': 'image',
+                            'jpg': 'image',
+                            'jpeg': 'image',
+                            'gif': 'image',
+                            'svg': 'image',
+                            'webp': 'image',
+                            'woff': 'font',
+                            'woff2': 'font',
+                            'ttf': 'font',
+                            'eot': 'font',
+                            'otf': 'font'
+                        };
+                        addAsset(href, typeMap[ext] || 'asset');
+                    }
+                }
+            }
 
-    // ----- copy source to clipboard -----
-    function copySource() {
-      if (!lastFetchedHtml) {
-        setStatus('Nothing to copy', '#d68b3c');
-        return;
-      }
-      navigator.clipboard.writeText(lastFetchedHtml)
-        .then(() => setStatus('Copied to clipboard!', '#2b9c6b'))
-        .catch(() => setStatus('Copy failed', '#bc4e4e'));
-    }
+            // Scripts
+            const scriptRegex = /<script\s+[^>]*src\s*=\s*["']([^"']*)["'][^>]*>/gi;
+            while ((match = scriptRegex.exec(html)) !== null) {
+                addAsset(match[1], 'script');
+            }
 
-    // ----- event binding -----
-    fetchBtn.addEventListener('click', fetchWebsite);
-    clearBtn.addEventListener('click', clearAll);
-    downloadHtmlBtn.addEventListener('click', downloadHtml);
-    copyBtn.addEventListener('click', copySource);
+            // Images
+            const imgRegex = /<img\s+[^>]*>/gi;
+            while ((match = imgRegex.exec(html)) !== null) {
+                const tag = match[0];
+                const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (srcMatch) addAsset(srcMatch[1], 'image');
+                const srcsetMatch = /srcset\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (srcsetMatch) {
+                    const parts = srcsetMatch[1].split(',').map(s => s.trim());
+                    for (let p of parts) {
+                        const urlPart = p.split(/\s+/)[0];
+                        if (urlPart) addAsset(urlPart, 'image');
+                    }
+                }
+            }
 
-    // Enter key on input triggers fetch
-    urlInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        fetchBtn.click();
-      }
-    });
+            // Source elements
+            const sourceRegex = /<source\s+[^>]*>/gi;
+            while ((match = sourceRegex.exec(html)) !== null) {
+                const tag = match[0];
+                const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (srcMatch) addAsset(srcMatch[1], 'media');
+                const srcsetMatch = /srcset\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (srcsetMatch) {
+                    const parts = srcsetMatch[1].split(',').map(s => s.trim());
+                    for (let p of parts) {
+                        const urlPart = p.split(/\s+/)[0];
+                        if (urlPart) addAsset(urlPart, 'media');
+                    }
+                }
+            }
 
-    // initial clear
-    clearAll();
-    // set example placeholder
-    urlInput.value = 'https://example.com';
-  })();
+            // Video/Audio
+            const mediaRegex = /<(video|audio)\s+[^>]*>/gi;
+            while ((match = mediaRegex.exec(html)) !== null) {
+                const tag = match[0];
+                const posterMatch = /poster\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (posterMatch) addAsset(posterMatch[1], 'image');
+                const srcMatch = /src\s*=\s*["']([^"']*)["']/i.exec(tag);
+                if (srcMatch) addAsset(srcMatch[1], 'media');
+            }
+
+            // CSS imports and urls
+            const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+            while ((match = styleRegex.exec(html)) !== null) {
+                const styleContent = match[1];
+                const importRegex = /@import\s+['"]([^'"]+)['"]/gi;
+                let impMatch;
+                while ((impMatch = importRegex.exec(styleContent)) !== null) {
+                    addAsset(impMatch[1], 'stylesheet');
+                }
+                const urlFuncRegex = /url\s*\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+                let urlMatch;
+                while ((urlMatch = urlFuncRegex.exec(styleContent)) !== null) {
+                    const u = urlMatch[1];
+                    if (u && !u.startsWith('data:')) {
+                        addAsset(u, 'image/font');
+                    }
+                }
+            }
+
+            // Inline styles
+            const inlineStyleRegex = /style\s*=\s*["']([^"']*)["']/gi;
+            while ((match = inlineStyleRegex.exec(html)) !== null) {
+                const styleAttr = match[1];
+                const urlFuncRegex = /url\s*\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+                let urlMatch;
+                while ((urlMatch = urlFuncRegex.exec(styleAttr)) !== null) {
+                    const u = urlMatch[1];
+                    if (u && !u.startsWith('data:')) {
+                        addAsset(u, 'image/font');
+                    }
+                }
+            }
+
+            return assets;
+        }
+
+        async function fetchWebsite() {
+            let url = urlInput.value.trim();
+            if (!url) {
+                setStatus('Please enter a URL', '#bc4e4e');
+                return;
+            }
+
+            if (!/^https?:\/\//i.test(url) && currentMethod !== 'manual') {
+                url = 'https://' + url;
+                urlInput.value = url;
+            }
+
+            clearAll();
+            setStatus('Fetching…', '#d68b3c');
+            fetchBtn.disabled = true;
+
+            try {
+                let html = '';
+                let finalUrl = url;
+
+                if (currentMethod === 'manual') {
+                    // Get HTML from textarea/preview
+                    html = sourcePreview.textContent;
+                    if (!html || html.includes('Paste your HTML')) {
+                        throw new Error('Please paste HTML source code in the preview area');
+                    }
+                    // Use the URL as base for asset resolution
+                    finalUrl = url;
+                } else if (currentMethod === 'proxy') {
+                    const proxyUrl = proxyUrlInput.value.trim();
+                    if (!proxyUrl) {
+                        throw new Error('Please enter a proxy URL');
+                    }
+                    // Use proxy
+                    const proxyFetchUrl = proxyUrl + encodeURIComponent(url);
+                    const response = await fetch(proxyFetchUrl);
+                    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+                    html = await response.text();
+                } else {
+                    // Direct fetch - may fail due to CORS
+                    const response = await fetch(url, {
+                        headers: {
+                            'Accept': 'text/html,application/xhtml+xml',
+                            'User-Agent': 'Mozilla/5.0 (compatible; WebsiteDownloader/1.0)'
+                        }
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    html = await response.text();
+                }
+
+                lastFetchedHtml = html;
+
+                // Extract assets
+                const assets = extractAssets(html, finalUrl);
+                lastAssetList = assets;
+
+                // Estimate size
+                const htmlSize = new Blob([html]).size;
+                let totalAssetBytes = 0;
+                const maxHead = Math.min(assets.length, 20);
+                const headPromises = [];
+                for (let i = 0; i < maxHead; i++) {
+                    const assetUrl = assets[i].url;
+                    headPromises.push(
+                        fetch(assetUrl, { method: 'HEAD', mode: 'no-cors' })
+                            .then(resp => {
+                                const len = resp.headers.get('content-length');
+                                if (len) totalAssetBytes += parseInt(len, 10);
+                            })
+                            .catch(() => {})
+                    );
+                }
+                await Promise.allSettled(headPromises);
+                if (totalAssetBytes === 0 && assets.length > 0) {
+                    totalAssetBytes = assets.length * 2000;
+                }
+                totalSizeBytes = htmlSize + totalAssetBytes;
+
+                // Update UI
+                sourcePreview.textContent = html;
+                updateStats(assets.length, totalSizeBytes);
+                setStatus(`✅ ${assets.length} assets found`, '#2b9c6b');
+
+            } catch (err) {
+                setStatus(`❌ Error: ${err.message}`, '#bc4e4e');
+                sourcePreview.textContent = `⚠️ Error: ${err.message}\n\n💡 Tips:\n• Try the "Proxy" method\n• Try the "Manual Paste" method\n• Make sure the URL is valid`;
+                lastFetchedHtml = '';
+                lastAssetList = [];
+                totalSizeBytes = 0;
+                updateStats(0, 0);
+            } finally {
+                fetchBtn.disabled = false;
+            }
+        }
+
+        function downloadHtml() {
+            if (!lastFetchedHtml) {
+                setStatus('Nothing to download — fetch a site first', '#d68b3c');
+                return;
+            }
+            const blob = new Blob([lastFetchedHtml], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'downloaded_page.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            setStatus('HTML downloaded', '#2b9c6b');
+        }
+
+        function copySource() {
+            if (!lastFetchedHtml && currentMethod !== 'manual') {
+                setStatus('Nothing to copy', '#d68b3c');
+                return;
+            }
+            const textToCopy = currentMethod === 'manual' ? sourcePreview.textContent : lastFetchedHtml;
+            navigator.clipboard.writeText(textToCopy)
+                .then(() => setStatus('Copied to clipboard!', '#2b9c6b'))
+                .catch(() => setStatus('Copy failed', '#bc4e4e'));
+        }
+
+        // Event listeners
+        fetchBtn.addEventListener('click', fetchWebsite);
+        clearBtn.addEventListener('click', clearAll);
+        downloadHtmlBtn.addEventListener('click', downloadHtml);
+        copyBtn.addEventListener('click', copySource);
+
+        urlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fetchBtn.click();
+            }
+        });
+
+        // Initial state
+        clearAll();
+        urlInput.value = 'https://example.com';
+
+        // Show tips in preview
+        sourcePreview.textContent = '🌐 Enter a URL and click "Fetch & Download"\n\n💡 If you get a CORS error, try:\n• The "Proxy" method (uses a CORS proxy)\n• The "Manual Paste" method (paste HTML directly)';
+
+        console.log('%c🌐 Website Downloader loaded', 'font-size:20px; font-weight:bold; color:#1d5f7a;');
+        console.log('ℹ️ Due to browser CORS policies, direct fetching may fail for most sites.');
+        console.log('💡 Use the "Proxy" or "Manual Paste" methods as alternatives.');
+    })();
 </script>
 </body>
-  </html>
+</html>
